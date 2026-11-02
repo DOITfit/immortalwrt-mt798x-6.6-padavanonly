@@ -1,0 +1,22 @@
+net: ethernet: mediatek: mtkhnat: enable 32K PPE entries on NETSYS v2/v3
+
+The HNAT driver already carries a NETSYS v2/v3 branch that sets
+DEF_ETRY_NUM to 32768 / TABLE_32K, but it is gated on
+CONFIG_MEDIATEK_NETSYS_RX_V2, a symbol that is never defined. As a
+result MT7986 (NETSYS v2) still runs with 16384 entries per PPE.
+
+Gate the 32K default on the real Kconfig symbols (MEDIATEK_NETSYS_V2 /
+MEDIATEK_NETSYS_V3) as well, matching mtk-openwrt-feeds 5f17aeeb.
+
+--- a/drivers/net/ethernet/mediatek/mtk_hnat/hnat.h
++++ b/drivers/net/ethernet/mediatek/mtk_hnat/hnat.h
+@@ -622,7 +622,8 @@
+  */
+  
+  
+-#if defined(CONFIG_MEDIATEK_NETSYS_RX_V2)
++#if defined(CONFIG_MEDIATEK_NETSYS_RX_V2) || defined(CONFIG_MEDIATEK_NETSYS_V2) || \
++	defined(CONFIG_MEDIATEK_NETSYS_V3)
+ #define DEF_ETRY_NUM		32768
+ /* feasible values : 32768, 16384, 8192, 4096, 2048, 1024 */
+ #define DEF_ETRY_NUM_CFG	TABLE_32K

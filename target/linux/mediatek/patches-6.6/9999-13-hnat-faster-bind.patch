@@ -1,0 +1,27 @@
+net: ethernet: mediatek: mtkhnat: bind flows at 8 pps instead of 30 pps
+
+The hardware only raises HIT_UNBIND_RATE_REACH (which makes the driver
+bind the flow) once the flow rate reaches BIND_RATE packets per second.
+The vendor default of 30 pps leaves medium-rate flows unaccelerated for
+a long time; lower it to 8 pps so both PPEs start accelerating sooner.
+
+Measured on MT7986 with 12 concurrent TCP flows:
+  BIND_RATE=30 -> BIND_PPE0=4  BIND_PPE1=2
+  BIND_RATE=8  -> BIND_PPE0=19 BIND_PPE1=6
+
+The threshold can still be tuned at runtime:
+  echo "1 <pps>" > /sys/kernel/debug/hnat/hnat_setting
+
+--- a/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c
++++ b/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c
+@@ -361,8 +361,8 @@
+ 	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_BIND_LMT_0, QURT_LMT, 16383);
+ 	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_BIND_LMT_0, HALF_LMT, 16383);
+ 	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_BIND_LMT_1, FULL_LMT, 16383);
+-	/* setup binding threshold as 30 packets per second */
+-	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_BNDR, BIND_RATE, 0x1E);
++	/* setup binding threshold as 8 packets per second */
++	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_BNDR, BIND_RATE, 0x08);
+ 
+ 	/* setup FOE cf gen */
+ 	cr_set_field(hnat_priv->ppe_base[ppe_id] + PPE_GLO_CFG, PPE_EN, 1);
