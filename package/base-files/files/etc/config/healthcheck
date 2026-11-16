@@ -1,0 +1,4 @@
+
+config healthcheck 'main'
+	option enabled '1'
+	option interval '300'

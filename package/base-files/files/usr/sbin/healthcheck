@@ -1,0 +1,51 @@
+#!/bin/sh
+# healthcheck - router health snapshot / long-uptime degradation monitor
+#   healthcheck snapshot
+#   healthcheck watch [interval] [count]
+
+DEV=${DEV:-rax0}
+LOG=${LOG:-/tmp/health.log}
+
+mem_avail() { awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo; }
+ct()        { echo "$(cat /proc/sys/net/netfilter/nf_conntrack_count)/$(cat /proc/sys/net/netfilter/nf_conntrack_max)"; }
+clash_rss() { P=$(pidof clash 2>/dev/null | awk '{print $1}'); [ -n "$P" ] && awk '/VmRSS/{print int($2/1024)}' /proc/$P/status 2>/dev/null; }
+ppe_bind()  { grep -h "BIND_PPE" /sys/kernel/debug/hnat/hnat_stats 2>/dev/null | tr '\n' ' '; }
+
+wifi_line() {
+	iwinfo "$DEV" assoclist 2>/dev/null | awk '
+		/^[0-9A-Fa-f]/ { mac=$1 }
+		/RX:/ { rx=$2+0; n++; if (rx < 24) weak++; printf "%s=%dMbps ", mac, rx }
+		END { printf "| clients=%d weak=%d", n, weak+0 }'
+}
+
+snapshot() {
+	echo "time=$(date '+%F %T') uptime=$(cut -d. -f1 /proc/uptime)s load=$(cut -d' ' -f1-3 /proc/loadavg)"
+	echo "mem_avail=$(mem_avail)MB conntrack=$(ct) clash_rss=$(clash_rss)MB"
+	echo "ppe: $(ppe_bind)"
+	echo "wifi: $(wifi_line)"
+}
+
+watch() {
+	iv=${1:-300}; cnt=${2:-0}; i=0
+	while :; do
+		[ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 1048576 ] && : > "$LOG"
+		m=$(mem_avail); c=$(ct); r=$(clash_rss); w=$(wifi_line)
+		line="$(date '+%F %T') mem=${m}MB ct=${c} clash=${r}MB $w"
+		echo "$line" >> "$LOG"
+		warn=""
+		[ -n "$m" ] && [ "$m" -lt 100 ] 2>/dev/null && warn="$warn low_mem"
+		max=${c#*/}; cur=${c%%/*}
+		[ -n "$max" ] && [ "$max" -gt 0 ] && [ "$cur" -gt $((max * 8 / 10)) ] 2>/dev/null && warn="$warn ct_high"
+		weak=$(echo "$w" | sed -n 's/.*weak=\([0-9]*\).*/\1/p')
+		[ -n "$weak" ] && [ "$weak" -ge 2 ] 2>/dev/null && warn="$warn weak_wifi"
+		[ -n "$warn" ] && logger -t healthcheck "WARN:$warn $line"
+		i=$((i + 1)); [ "$cnt" -gt 0 ] && [ "$i" -ge "$cnt" ] && break
+		sleep "$iv"
+	done
+}
+
+case "${1:-snapshot}" in
+	snapshot) snapshot ;;
+	watch) shift; watch "$@" ;;
+	*) echo "usage: $0 [snapshot|watch [interval] [count]]" ;;
+esac
