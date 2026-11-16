@@ -287,10 +287,10 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 +#include <net/netfilter/nf_conntrack_extend.h>
 +#include <net/netfilter/nf_conntrack_qos.h>
 +
-+static bool nf_ct_qos __read_mostly;
++static unsigned int nf_ct_qos __read_mostly = 3;
 +
-+module_param_named(qos, nf_ct_qos, bool, 0644);
-+MODULE_PARM_DESC(qos, "Enable connection tracking qos.");
++module_param_named(qos, nf_ct_qos, uint, 0644);
++MODULE_PARM_DESC(qos, "DSCP learning threshold in packets (0 disables).");
 +
 +void nf_conntrack_qos_pernet_init(struct net *net)
 +{
@@ -365,7 +365,8 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 +		.mode		= 0644,
 +		.proc_handler	= proc_dou8vec_minmax,
  		.extra1 	= SYSCTL_ZERO,
- 		.extra2 	= SYSCTL_ONE,
+-		.extra2 	= SYSCTL_ONE,
++		.extra2 	= SYSCTL_TWO_HUNDRED,
  	},
 --- a/net/netfilter/nf_flow_table_core.c
 +++ b/net/netfilter/nf_flow_table_core.c
@@ -472,11 +473,11 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 +		qos->tos[dir].value = tos;
 +		atomic64_add(1, &qos->tos[dir].counter);
 +
-+		if (atomic64_read(&qos->tos[dir].counter) < 30)
++		if (atomic64_read(&qos->tos[dir].counter) < nf_ct_net(ct)->ct.sysctl_qos)
 +			return XT_CONTINUE;
 +
 +		if (ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.protonum == IPPROTO_TCP) {
-+			if (atomic64_read(&qos->tos[!dir].counter) < 30)
++			if (atomic64_read(&qos->tos[!dir].counter) < nf_ct_net(ct)->ct.sysctl_qos)
 +				return XT_CONTINUE;
 +		}
 +	}

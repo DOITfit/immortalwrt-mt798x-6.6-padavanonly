@@ -1,0 +1,70 @@
+netfilter: add vlan egress qos learning flow to xt_FLOWOFFLOAD
+
+Without this patch, the PPEs are unable to learn VLAN PCP field when
+an egress mapping is configured (vconfig set_egress_map).
+
+Backported from mtk-openwrt-feeds 999-ppe-26 (6.12) and adapted to the
+6.6 net_device_path API.
+
+--- a/include/net/netfilter/nf_conntrack_qos.h
++++ b/include/net/netfilter/nf_conntrack_qos.h
+@@ -15,6 +15,7 @@
+ 
+ struct nf_conn_qos {
+ 	struct nf_conn_tos	tos[IP_CT_DIR_MAX];
++	u32			priority[IP_CT_DIR_MAX];
+ };
+ 
+ static inline
+--- a/net/netfilter/xt_FLOWOFFLOAD.c
++++ b/net/netfilter/xt_FLOWOFFLOAD.c
+@@ -44,6 +44,7 @@
+ 	u8 ingress_vlans;
+ 	u8 h_source[ETH_ALEN];
+ 	u8 h_dest[ETH_ALEN];
++	u32 priority;
+ 	enum flow_offload_xmit_type xmit_type;
+ };
+ 
+@@ -324,6 +325,7 @@
+ {
+ 	const struct net_device_path *path;
+ 	int i;
++	u32 vlan_pcp;
+ 
+ 	memcpy(info->h_dest, ha, ETH_ALEN);
+ 
+@@ -354,6 +356,13 @@
+ 				info->outdev = path->dev;
+ 			info->encap[info->num_encaps].id = path->encap.id;
+ 			info->encap[info->num_encaps].proto = path->encap.proto;
++
++			if (path->type == DEV_PATH_VLAN) {
++				vlan_pcp = vlan_dev_get_egress_qos_mask(
++						(struct net_device *)(path->dev), info->priority);
++				info->encap[info->num_encaps].id |= vlan_pcp;
++			}
++
+ 			info->num_encaps++;
+ 			if (path->type == DEV_PATH_PPPOE)
+ 				memcpy(info->h_dest, path->encap.h_dest, ETH_ALEN);
+@@ -437,7 +446,10 @@
+ {
+ 	const struct dst_entry *dst = route->tuple[dir].dst;
+ 	struct net_device_path_stack stack;
+-	struct nf_forward_info info = {};
++	struct nf_conn_qos *qos = nf_conn_qos_find(ct);
++	struct nf_forward_info info = {
++		.priority = qos ? qos->priority[dir] : skb->priority,
++	};
+ 	struct ethhdr *eth;
+ 	enum ip_conntrack_dir skb_dir;
+ 	unsigned char ha[ETH_ALEN];
+@@ -673,6 +685,7 @@
+ 
+ 		qos->tos[dir].value = tos;
+ 		atomic64_add(1, &qos->tos[dir].counter);
++		qos->priority[dir] = skb->priority;
+ 
+ 		if (atomic64_read(&qos->tos[dir].counter) < nf_ct_net(ct)->ct.sysctl_qos)
+ 			return XT_CONTINUE;

@@ -80,11 +80,11 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 +		qos->tos[dir].value = tos;
 +		atomic64_add(1, &qos->tos[dir].counter);
 +
-+		if (atomic64_read(&qos->tos[dir].counter) < 30)
++		if (atomic64_read(&qos->tos[dir].counter) < nf_ct_net(ct)->ct.sysctl_qos)
 +			goto out;
 +
 +		if (ct->tuplehash[IP_CT_DIR_ORIGINAL].tuple.dst.protonum == IPPROTO_TCP) {
-+			if (atomic64_read(&qos->tos[!dir].counter) < 30)
++			if (atomic64_read(&qos->tos[!dir].counter) < nf_ct_net(ct)->ct.sysctl_qos)
 +				goto out;
 +		}
 +	}
