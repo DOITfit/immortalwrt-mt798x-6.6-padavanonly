@@ -14,7 +14,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
  drivers/net/ethernet/mediatek/mtk_ppe.h       |  2 +
  .../net/ethernet/mediatek/mtk_ppe_offload.c   | 15 ++++-
  include/net/netfilter/nf_conntrack_extend.h   |  1 +
- include/net/netfilter/nf_conntrack_qos.h      | 61 +++++++++++++++++++
+ include/net/netfilter/nf_conntrack_qos.h      | 63 +++++++++++++++++++++
  include/net/netfilter/nf_flow_table.h         |  2 +
  include/net/netns/conntrack.h                 |  1 +
  net/netfilter/Makefile                        |  2 +-
@@ -124,7 +124,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
  #endif
 --- /dev/null
 +++ b/include/net/netfilter/nf_conntrack_qos.h
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,63 @@
 +/* SPDX-License-Identifier: GPL-2.0-only */
 +
 +#ifndef _NF_CONNTRACK_QOS_H
@@ -161,8 +161,10 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 +		return NULL;
 +
 +	qos = nf_ct_ext_add(ct, NF_CT_EXT_QOS, gfp);
-+	if (!qos)
++	if (!qos) {
 +		pr_debug("failed to add qos extension area");
++		return NULL;
++	}
 +
 +	memset(qos->tos, 0, sizeof(qos->tos));
 +
