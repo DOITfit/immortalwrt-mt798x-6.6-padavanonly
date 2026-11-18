@@ -1,0 +1,11 @@
+#!/bin/sh
+
+[ -x /etc/init.d/connlimit ] && /etc/init.d/connlimit enable
+
+uci -q batch <<-EOT >/dev/null
+delete ucitrack.@connlimit[-1]
+add ucitrack connlimit
+EOT
+
+rm -f /tmp/luci-indexcache
+exit 0

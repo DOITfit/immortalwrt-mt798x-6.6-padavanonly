@@ -1,0 +1,10 @@
+
+config connlimit 'config'
+	option enabled '0'
+
+# addr: IPv4 地址按地址限；IPv6 请填 MAC（IPv6 地址会变，按 MAC 限制最稳）
+#config device
+#	option enabled '1'
+#	option addr '192.168.1.100'
+#	option maxconn '200'
+#	option comment 'Device'

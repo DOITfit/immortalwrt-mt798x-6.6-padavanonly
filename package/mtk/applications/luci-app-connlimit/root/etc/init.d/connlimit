@@ -1,0 +1,82 @@
+#!/bin/sh /etc/rc.common
+# Per-device connection limit: IPv4 by IP, IPv6 by MAC (iptables/ip6tables connlimit)
+
+START=99
+STOP=10
+
+CHAIN4=CONNLIMIT
+CHAIN6=CONNLIMIT6
+V6BR_SAVE=/tmp/connlimit.v6bridge
+
+add_device() {
+	local cfg="$1"
+	local enabled addr maxconn
+
+	config_get_bool enabled "$cfg" enabled 1
+	[ "$enabled" = "1" ] || return 0
+
+	config_get addr "$cfg" addr
+	[ -n "$addr" ] || config_get addr "$cfg" ip
+	[ -n "$addr" ] || config_get addr "$cfg" mac
+	config_get maxconn "$cfg" maxconn
+
+	[ -n "$addr" ] || return 0
+	case "$maxconn" in
+		''|*[!0-9]*) return 0 ;;
+	esac
+	[ "$maxconn" -gt 0 ] || return 0
+
+	case "$addr" in
+	*:*)
+		ip6tables -t filter -A $CHAIN6 -m mac --mac-source "$addr" \
+			-m connlimit --connlimit-above "$maxconn" --connlimit-mask 0 -j REJECT 2>/dev/null
+		;;
+	*)
+		iptables -t filter -A $CHAIN4 -s "$addr" \
+			-m connlimit --connlimit-above "$maxconn" -j REJECT 2>/dev/null
+		;;
+	esac
+}
+
+start() {
+	stop
+
+	local enabled
+	config_load connlimit
+	config_get_bool enabled config enabled 0
+	[ "$enabled" = "1" ] || return 0
+
+	# 桥接 IPv6 流量需要经过 ip6tables，MAC 匹配才能生效；先保存原值，停止时还原
+	[ -f "$V6BR_SAVE" ] || cat /proc/sys/net/bridge/bridge-nf-call-ip6tables > "$V6BR_SAVE" 2>/dev/null
+	echo 1 > /proc/sys/net/bridge/bridge-nf-call-ip6tables 2>/dev/null
+
+	iptables -t filter -N $CHAIN4 2>/dev/null
+	iptables -t filter -F $CHAIN4
+	ip6tables -t filter -N $CHAIN6 2>/dev/null
+	ip6tables -t filter -F $CHAIN6
+
+	config_foreach add_device device
+
+	iptables -t filter -C FORWARD -j $CHAIN4 2>/dev/null || \
+		iptables -t filter -I FORWARD -j $CHAIN4
+	ip6tables -t filter -C FORWARD -j $CHAIN6 2>/dev/null || \
+		ip6tables -t filter -I FORWARD -j $CHAIN6
+}
+
+stop() {
+	iptables -t filter -D FORWARD -j $CHAIN4 2>/dev/null
+	iptables -t filter -F $CHAIN4 2>/dev/null
+	iptables -t filter -X $CHAIN4 2>/dev/null
+	ip6tables -t filter -D FORWARD -j $CHAIN6 2>/dev/null
+	ip6tables -t filter -F $CHAIN6 2>/dev/null
+	ip6tables -t filter -X $CHAIN6 2>/dev/null
+	if [ -f "$V6BR_SAVE" ]; then
+		cat "$V6BR_SAVE" > /proc/sys/net/bridge/bridge-nf-call-ip6tables 2>/dev/null
+		rm -f "$V6BR_SAVE"
+	fi
+}
+
+reload() {
+	stop
+	start
+}

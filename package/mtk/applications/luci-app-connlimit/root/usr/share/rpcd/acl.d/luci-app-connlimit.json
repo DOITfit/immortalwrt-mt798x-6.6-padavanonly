@@ -1,0 +1,11 @@
+{
+	"luci-app-connlimit": {
+		"description": "Grant UCI access for luci-app-connlimit",
+		"read": {
+			"uci": [ "connlimit" ]
+		},
+		"write": {
+			"uci": [ "connlimit" ]
+		}
+	}
+}
