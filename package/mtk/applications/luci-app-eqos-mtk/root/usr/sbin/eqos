@@ -126,6 +126,8 @@ case "$1" in
 		dl="$3"
 		up="$4"
 		macaddr="$6"
+		weight="$8"; [ -z "$weight" ] && weight=4
+		resv="$9"; [ -z "$resv" ] && resv=1
 		cnt=$(tc class show dev $dev | wc -l)
 		
 		interface="$7"
@@ -141,12 +143,12 @@ case "$1" in
 		ip6tables -t mangle -D eqos -m mac --mac-source $macaddr -j MARK --set-mark ${id}
 		ebtables -t nat -D eqos -p ipv6 -d $macaddr -j mark --mark-set ${idpair}
 		if [ $up -ne 0 ]; then
-		echo 2 0 0 1 ${up} 4 1 > /sys/kernel/debug/hnat/qdma_txq${id}
+		echo 2 0 0 1 ${up} ${weight} ${resv} > /sys/kernel/debug/hnat/qdma_txq${id}
 		iptables -t mangle -A eqos -s $ip -j DSCP --set-dscp ${id}
 		ip6tables -t mangle -A eqos -m mac --mac-source $macaddr -j MARK --set-mark ${id}
 		fi
 		if [ $dl -ne 0 ]; then
-		echo 3 0 0 1 ${dl} 4 1 > /sys/kernel/debug/hnat/qdma_txq${idpair}
+		echo 3 0 0 1 ${dl} ${weight} ${resv} > /sys/kernel/debug/hnat/qdma_txq${idpair}
 		iptables -t mangle -A eqos -d $ip -j DSCP --set-dscp ${idpair}
 		ebtables -t nat -A eqos -p ipv6 -d $macaddr -j mark --mark-set ${idpair}
 		fi

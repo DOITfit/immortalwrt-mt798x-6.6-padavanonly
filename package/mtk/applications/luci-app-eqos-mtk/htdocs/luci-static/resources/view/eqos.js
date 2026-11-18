@@ -84,6 +84,12 @@ return view.extend({
 		o.datatype = 'and(uinteger,min(0))';
 		o.rmempty = false;
 
+		o = s.option(form.ListValue, 'priority', _('Queue weight (priority)'));
+		o.value('8', _('High (8)'));
+		o.value('4', _('Normal (4)'));
+		o.value('2', _('Low (2)'));
+		o.default = '4';
+
 		o = s.option(form.Value, 'comment', _('Comment'));
 		o.rmempty = true;
 		

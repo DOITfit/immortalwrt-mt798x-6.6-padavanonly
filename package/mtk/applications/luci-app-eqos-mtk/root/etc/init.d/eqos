@@ -12,14 +12,16 @@ parse_device() {
 	[ "$enabled" -eq "1" ] || return 1
 	
 
-	local ip download upload comment mac interfacename
+	local ip download upload comment mac interfacename priority resv
 	config_get ip "$cfg" ip
 	config_get download "$cfg" "download"
 	config_get upload "$cfg" "upload"
 	config_get comment "$cfg" "comment"
 	config_get mac "$cfg" "mac"
 	config_get interfacename "$cfg" "interfacename"
-	eqos add "$ip" "$download" "$upload" "$comment" "$mac" "$interfacename"
+	config_get priority "$cfg" "priority" "4"
+	config_get resv "$cfg" "resv" "1"
+	eqos add "$ip" "$download" "$upload" "$comment" "$mac" "$interfacename" "$priority" "$resv"
 }
 
 start_service() {
