@@ -1,0 +1,26 @@
+From d41d8cd98f00b204e9800998ecf8427e Mon Sep 17 00:00:00 2001
+From: 大肥鱼 <fish@local>
+Date: Tue, 18 Nov 2026 22:50:00 +0800
+Subject: [PATCH] net: ethernet: mtk_hnat: walk FOE tables with runtime etry_num
+
+entry_delete_by_mac() walked the PPE tables up to the compile-time
+DEF_ETRY_NUM. The table is allocated with hnat_priv->foe_etry_num
+which can be smaller when the 32K allocation fails and the driver
+falls back to a smaller table, so the loop could read past the
+allocation. Use the runtime size instead.
+
+Based on mtk-openwrt-feeds commit be5b883776.
+
+Signed-off-by: 大肥鱼 <fish@local>
+---
+--- a/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c
++++ b/drivers/net/ethernet/mediatek/mtk_hnat/hnat.c
+@@ -195,7 +195,7 @@
+ 
+ 	for (i = 0; i < CFG_PPE_NUM; i++) {
+ 		entry = hnat_priv->foe_table_cpu[i];
+-		for (index = 0; index < DEF_ETRY_NUM; entry++, index++) {
++		for (index = 0; index < hnat_priv->foe_etry_num; entry++, index++) {
+ 			if(entry->bfib1.state == BIND && entry_mac_cmp(entry, mac)) {
+ 				memset(entry, 0, sizeof(*entry));
+ 				hnat_cache_ebl(1);
