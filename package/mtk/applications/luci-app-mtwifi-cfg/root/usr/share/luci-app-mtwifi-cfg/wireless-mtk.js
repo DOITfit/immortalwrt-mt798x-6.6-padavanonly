@@ -1378,6 +1378,13 @@ return view.extend({
 					o.depends('mode', 'ap');
 					o.default = o.disabled;
 
+					o = ss.taboption('advanced', form.Value, 'bsscolor', _('BSS Color'),
+						_('1-63 to enable, 255 to disable'));
+					o.depends('mode', 'ap');
+					o.datatype = 'range(0,255)';
+					o.placeholder = 255;
+					o.optional = true;
+
 					o = ss.taboption('advanced', form.Flag, 'ofdma_dl', _('OFDMA DL'));
 					o.depends('mode', 'ap');
 					o.default = o.enabled;
