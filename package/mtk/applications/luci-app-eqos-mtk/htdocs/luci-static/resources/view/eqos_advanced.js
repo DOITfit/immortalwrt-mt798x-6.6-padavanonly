@@ -71,6 +71,32 @@ return view.extend({
 		o.datatype = 'uinteger';
 		o.default = '1000000';
 
+		if (is7986) {
+			o = s.option(form.Flag, 'sch2_enable', '启用调度器 2');
+			o.default = '0';
+
+			o = s.option(form.ListValue, 'sch2_mode', '调度器 2 模式');
+			o.value('0', 'WRR 加权轮询');
+			o.value('1', 'SP 严格优先级');
+			o.default = '0';
+
+			o = s.option(form.Value, 'sch2_bw', '调度器 2 带宽 (Kbps)');
+			o.datatype = 'uinteger';
+			o.default = '1000000';
+
+			o = s.option(form.Flag, 'sch3_enable', '启用调度器 3');
+			o.default = '0';
+
+			o = s.option(form.ListValue, 'sch3_mode', '调度器 3 模式');
+			o.value('0', 'WRR 加权轮询');
+			o.value('1', 'SP 严格优先级');
+			o.default = '0';
+
+			o = s.option(form.Value, 'sch3_bw', '调度器 3 带宽 (Kbps)');
+			o.datatype = 'uinteger';
+			o.default = '1000000';
+		}
+
 		s = m.section(form.TableSection, 'queue', '队列配置');
 		s.addremove = true;
 		s.anonymous = true;

@@ -17,6 +17,14 @@ config_get sch1_enable global sch1_enable 0
 config_get sch1_mode global sch1_mode 0
 config_get sch1_bw global sch1_bw 1000000
 
+config_get sch2_enable global sch2_enable 0
+config_get sch2_mode global sch2_mode 0
+config_get sch2_bw global sch2_bw 1000000
+
+config_get sch3_enable global sch3_enable 0
+config_get sch3_mode global sch3_mode 0
+config_get sch3_bw global sch3_bw 1000000
+
 # Detect the SoC for the LuCI QoS page. UCI is used here because the
 # rpcd file ACL on /proc/device-tree is not reliable across sessions.
 soc=""
@@ -74,6 +82,8 @@ if [ "$hnat" -eq "0" ]; then
 	dbg "disable hnat & hqos"
 	echo 0 $(sch_mode2str $sch0_mode) ${sch0_bw} > $hqos_path/qdma_sch0
 	echo 0 $(sch_mode2str $sch1_mode) ${sch1_bw} > $hqos_path/qdma_sch1
+	[ -e $hqos_path/qdma_sch2 ] && echo 0 $(sch_mode2str $sch2_mode) ${sch2_bw} > $hqos_path/qdma_sch2
+	[ -e $hqos_path/qdma_sch3 ] && echo 0 $(sch_mode2str $sch3_mode) ${sch3_bw} > $hqos_path/qdma_sch3
 
 	echo 0 0 0 0 0 0 4 > $hqos_path/qdma_txq0
 	for i in $(seq 1 $((txq_num - 1))); do
@@ -89,11 +99,12 @@ fi
 if [ "$hqos" -eq 0 ]; then
 	# disable hqos, enable hnat
 	dbg "disable hqos, enable hnat"
-	SOC=`cat /proc/device-tree/ethernet*/compatible | cut -c 10-15`
-	DUAL_SCH=$(if [ $SOC = "mt7981" ]; then echo true; fi)
+	DUAL_SCH=$(if [ "$qsoc" = "mt7981" ]; then echo true; fi)
 
 	echo 0 $(sch_mode2str $sch0_mode) ${sch0_bw} > $hqos_path/qdma_sch0
 	echo 0 $(sch_mode2str $sch1_mode) ${sch1_bw} > $hqos_path/qdma_sch1
+	[ -e $hqos_path/qdma_sch2 ] && echo 0 $(sch_mode2str $sch2_mode) ${sch2_bw} > $hqos_path/qdma_sch2
+	[ -e $hqos_path/qdma_sch3 ] && echo 0 $(sch_mode2str $sch3_mode) ${sch3_bw} > $hqos_path/qdma_sch3
 
 	for i in $(seq 0 $((txq_num - 1))); do
 		if [ "${i}" -le $(((txq_num / 2) - 1)) ] || [ ! $DUAL_SCH ]; then
@@ -116,6 +127,15 @@ echo ${sch0_enable} $(sch_mode2str $sch0_mode) ${sch0_bw} > $hqos_path/qdma_sch0
 dbg "sch1=${sch1_enable}, mode=$(sch_mode2str $sch1_mode), bw=${sch1_bw}"
 echo ${sch1_enable} $(sch_mode2str $sch1_mode) ${sch1_bw} > $hqos_path/qdma_sch1
 
+[ -e $hqos_path/qdma_sch2 ] && {
+	dbg "sch2=${sch2_enable}, mode=$(sch_mode2str $sch2_mode), bw=${sch2_bw}"
+	echo ${sch2_enable} $(sch_mode2str $sch2_mode) ${sch2_bw} > $hqos_path/qdma_sch2
+}
+[ -e $hqos_path/qdma_sch3 ] && {
+	dbg "sch3=${sch3_enable}, mode=$(sch_mode2str $sch3_mode), bw=${sch3_bw}"
+	echo ${sch3_enable} $(sch_mode2str $sch3_mode) ${sch3_bw} > $hqos_path/qdma_sch3
+}
+
 # enable bridge netfilter module to allow skb being marked
 echo 1 > /proc/sys/net/bridge/bridge-nf-call-iptables
 echo 1 > /proc/sys/net/bridge/bridge-nf-call-ip6tables
@@ -136,37 +156,32 @@ setup_queue() {
 	# start to set per queue config
 	queue_minebl=1
 	queue_maxebl=1
-	queue_scheduler=0
 
 	# if min rate = 0, set min enable = 0
 	# if max rate = 0, set max enable = 0
 	[ "${queue_minrate}" -eq 0 ] && queue_minebl=0
 	[ "${queue_maxrate}" -eq 0 ] && queue_maxebl=0
 
-	# calculate min rate according to sch0_bw
-	minrate=$((sch0_bw * $queue_minrate))
-	minrate=$((minrate / 100))
+	# MT7986 has 4 schedulers: split the queue range into 4 groups.
+	# MT7981 only has 2 schedulers: split it into 2 groups.
+	local group=0 sch_bw=$sch0_bw
+	if [ "$qsoc" = "mt7986" ] && [ $((txq_num % 4)) -eq 0 ] && [ $((txq_num / 4)) -gt 0 ]; then
+		group=$((queue_id / (txq_num / 4)))
+	elif [ "${queue_id}" -gt $(((txq_num / 2) - 1)) ]; then
+		group=1
+	fi
+	case ${group} in
+		1) sch_bw=$sch1_bw ;;
+		2) sch_bw=$sch2_bw ;;
+		3) sch_bw=$sch3_bw ;;
+	esac
 
-	# calculate max rate according to sch0_bw
-	maxrate=$((sch0_bw * $queue_maxrate))
+	minrate=$((sch_bw * $queue_minrate))
+	minrate=$((minrate / 100))
+	maxrate=$((sch_bw * $queue_maxrate))
 	maxrate=$((maxrate / 100))
 
-	# set the queue of sch0 group(the lower half of total queues)
-	[ "${queue_id}" -le $(((txq_num / 2) - 1)) ] && \
-	echo 0 ${queue_minebl} ${minrate} ${queue_maxebl} ${maxrate} ${queue_weight} \
-		${queue_resv} > $hqos_path/qdma_txq${queue_id}
-
-	# calculate min rate according to sch1_bw
-	minrate=$((sch1_bw * $queue_minrate))
-	minrate=$((minrate / 100))
-
-	# calculate max rate according to sch1_bw
-	maxrate=$((sch1_bw * $queue_maxrate))
-	maxrate=$((maxrate / 100))
-
-	# set the queue of sch1 group(the upper half of total queues)
-	[ "${queue_id}" -gt $(((txq_num / 2) - 1)) ] && \
-	echo 1 ${queue_minebl} ${minrate} ${queue_maxebl} ${maxrate} ${queue_weight} \
+	echo ${group} ${queue_minebl} ${minrate} ${queue_maxebl} ${maxrate} ${queue_weight} \
 		${queue_resv} > $hqos_path/qdma_txq${queue_id}
 }
 
