@@ -14,10 +14,17 @@ return view.extend({
 
 	render: function(data) {
 		var m, s, o;
+		var soc = String(uci.get('mtkhqos', 'global', 'soc') || uci.get('mtkhqos', '@global[0]', 'soc') || '').toLowerCase();
 		var compat = String(data[1] || '').toLowerCase();
-		var is7981 = compat.indexOf('mt7981') >= 0;
-		var is7986 = compat.indexOf('mt7986') >= 0;
-		if (!is7981 && !is7986) is7981 = true; /* 未知平台按 16 队列保守处理 */
+		var is7981, is7986;
+		if (soc) {
+			is7981 = (soc === 'mt7981');
+			is7986 = (soc === 'mt7986');
+		} else {
+			is7981 = compat.indexOf('mt7981') >= 0;
+			is7986 = compat.indexOf('mt7986') >= 0;
+		}
+		if (!is7981 && !is7986) is7986 = true; /* 未知平台按 MT7986 处理 */
 
 		m = new form.Map('mtkhqos', 'QoS 高级设置',
 			'HQoS 队列与调度器配置（保存并应用后 mtkhqos 会自动重启生效）。'

@@ -17,6 +17,27 @@ config_get sch1_enable global sch1_enable 0
 config_get sch1_mode global sch1_mode 0
 config_get sch1_bw global sch1_bw 1000000
 
+# Detect the SoC for the LuCI QoS page. UCI is used here because the
+# rpcd file ACL on /proc/device-tree is not reliable across sessions.
+soc=""
+for f in /proc/device-tree/soc/ethernet@15100000/compatible \
+         /proc/device-tree/ethernet@15100000/compatible; do
+	[ -r "$f" ] && { soc=$(tr -d '\0' < "$f"); break; }
+done
+case "$soc" in
+	*mt7981*) qsoc=mt7981 ;;
+	*) qsoc=mt7986 ;;
+esac
+sec=$(uci -q show mtkhqos | awk -F'[.=]' '/=global$/ {print $2; exit}')
+if [ -n "$sec" ] && [ "$sec" != "global" ]; then
+	uci rename mtkhqos.$sec=global
+	uci commit mtkhqos
+fi
+if [ "$(uci -q get mtkhqos.global.soc)" != "$qsoc" ]; then
+	uci set mtkhqos.global.soc="$qsoc"
+	uci commit mtkhqos
+fi
+
 dbg() {
 	logger -t "mtkhqos_util" "$1"
 	echo "$1"
