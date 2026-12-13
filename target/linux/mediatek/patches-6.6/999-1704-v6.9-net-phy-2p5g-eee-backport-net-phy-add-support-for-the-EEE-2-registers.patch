@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -706,6 +706,22 @@ int genphy_c45_write_eee_adv(struct phy_
+@@ -742,6 +742,22 @@ int genphy_c45_write_eee_adv(struct phy_
  			changed = 1;
  	}
  
@@ -23,7 +23,7 @@
  	if (linkmode_test_bit(ETHTOOL_LINK_MODE_10baseT1L_Full_BIT,
  			      phydev->supported_eee)) {
  		val = linkmode_adv_to_mii_10base_t1_t(adv);
-@@ -745,6 +761,17 @@ int genphy_c45_read_eee_adv(struct phy_d
+@@ -781,6 +797,17 @@ int genphy_c45_read_eee_adv(struct phy_d
  		mii_eee_cap1_mod_linkmode_t(adv, val);
  	}
  
@@ -41,7 +41,7 @@
  	if (linkmode_test_bit(ETHTOOL_LINK_MODE_10baseT1L_Full_BIT,
  			      phydev->supported_eee)) {
  		/* IEEE 802.3cg-2019 45.2.7.25 10BASE-T1 AN control register
-@@ -781,6 +808,17 @@ static int genphy_c45_read_eee_lpa(struc
+@@ -817,6 +844,17 @@ static int genphy_c45_read_eee_lpa(struc
  		mii_eee_cap1_mod_linkmode_t(lpa, val);
  	}
  
@@ -59,7 +59,7 @@
  	if (linkmode_test_bit(ETHTOOL_LINK_MODE_10baseT1L_Full_BIT,
  			      phydev->supported_eee)) {
  		/* IEEE 802.3cg-2019 45.2.7.26 10BASE-T1 AN status register
-@@ -831,6 +869,30 @@ static int genphy_c45_read_eee_cap1(stru
+@@ -867,6 +905,30 @@ static int genphy_c45_read_eee_cap1(stru
  }
  
  /**
@@ -90,7 +90,7 @@
   * genphy_c45_read_eee_abilities - read supported EEE link modes
   * @phydev: target phy_device struct
   */
-@@ -847,6 +909,13 @@ int genphy_c45_read_eee_abilities(struct
+@@ -883,6 +945,13 @@ int genphy_c45_read_eee_abilities(struct
  		if (val)
  			return val;
  	}

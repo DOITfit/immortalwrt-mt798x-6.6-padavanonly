@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -683,15 +683,13 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_mdix);
+@@ -719,15 +719,13 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_mdix);
  static int genphy_c45_write_eee_adv(struct phy_device *phydev,
  				    unsigned long *adv)
  {
@@ -20,7 +20,7 @@
  
  		/* IEEE 802.3-2018 45.2.7.13 EEE advertisement 1
  		 * (Register 7.60)
-@@ -709,7 +707,7 @@ static int genphy_c45_write_eee_adv(stru
+@@ -745,7 +743,7 @@ static int genphy_c45_write_eee_adv(stru
  	}
  
  	if (linkmode_intersects(phydev->supported_eee, PHY_EEE_CAP2_FEATURES)) {

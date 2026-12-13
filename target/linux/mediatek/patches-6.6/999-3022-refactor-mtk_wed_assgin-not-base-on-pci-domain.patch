@@ -51,7 +51,7 @@ Subject: [PATCH 2/6] refactor mtk_wed_assgin not base on pci domain
  }
  
  static int
-@@ -2424,9 +2411,7 @@ mtk_wed_attach(struct mtk_wed_device *de
+@@ -2445,9 +2432,7 @@ mtk_wed_attach(struct mtk_wed_device *de
  	RCU_LOCKDEP_WARN(!rcu_read_lock_held(),
  			 "mtk_wed_attach without holding the RCU read lock");
  

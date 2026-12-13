@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1550,6 +1550,8 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
+@@ -1586,6 +1586,8 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
   * advertised, but the previously advertised link modes are
   * retained. This allows EEE to be enabled/disabled in a
   * non-destructive way.
@@ -9,7 +9,7 @@
   */
  int genphy_c45_ethtool_set_eee(struct phy_device *phydev,
  			       struct ethtool_keee *data)
-@@ -1576,8 +1578,16 @@ int genphy_c45_ethtool_set_eee(struct ph
+@@ -1612,8 +1614,16 @@ int genphy_c45_ethtool_set_eee(struct ph
  	phydev->eee_enabled = data->eee_enabled;
  
  	ret = genphy_c45_an_config_eee_aneg(phydev);

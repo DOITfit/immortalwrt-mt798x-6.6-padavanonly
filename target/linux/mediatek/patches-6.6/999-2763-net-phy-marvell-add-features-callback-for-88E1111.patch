@@ -9,7 +9,7 @@ Subject: [PATCH] net: phy: marvell: add features callback for 88E1111
 
 --- a/drivers/net/phy/marvell.c
 +++ b/drivers/net/phy/marvell.c
-@@ -3391,7 +3391,7 @@ static struct phy_driver marvell_drivers
+@@ -3444,7 +3444,7 @@ static struct phy_driver marvell_drivers
  		.phy_id = MARVELL_PHY_ID_88E1111,
  		.phy_id_mask = MARVELL_PHY_ID_MASK,
  		.name = "Marvell 88E1111",

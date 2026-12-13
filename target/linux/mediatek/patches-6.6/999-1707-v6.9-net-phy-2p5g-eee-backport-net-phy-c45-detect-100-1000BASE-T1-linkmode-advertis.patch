@@ -16,7 +16,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -208,7 +208,8 @@ static int genphy_c45_baset1_an_config_a
+@@ -244,7 +244,8 @@ static int genphy_c45_baset1_an_config_a
  
  	adv_l_mask = MDIO_AN_T1_ADV_L_FORCE_MS | MDIO_AN_T1_ADV_L_PAUSE_CAP |
  		MDIO_AN_T1_ADV_L_PAUSE_ASYM;

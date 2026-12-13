@@ -24,7 +24,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -941,7 +941,7 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_eee_ab
+@@ -977,7 +977,7 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_eee_ab
   */
  int genphy_c45_an_config_eee_aneg(struct phy_device *phydev)
  {
@@ -33,7 +33,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
  		__ETHTOOL_DECLARE_LINK_MODE_MASK(adv) = {};
  
  		return genphy_c45_write_eee_adv(phydev, adv);
-@@ -1571,8 +1571,6 @@ int genphy_c45_ethtool_set_eee(struct ph
+@@ -1607,8 +1607,6 @@ int genphy_c45_ethtool_set_eee(struct ph
  		}
  	}
  

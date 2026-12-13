@@ -3,10 +3,17 @@ From: Mason Chang <mason-cw.chang@mediatek.com>
 Date: Fri, 9 Jan 2026 10:50:06 +0800
 Subject: [PATCH] net: phy: air_en8811h: update driver to v2.0.7
 
+[openwrt] The driver gates its debugfs interface behind
+CONFIG_AIR_EN8811H_PHY_DEBUGFS (driver_info, counter, link_status,
+register dump, temperature), but the upstream patch does not add that
+Kconfig symbol, so the code could never be built. Add the missing
+config entry, enabled by default.
+
 ---
+ drivers/net/phy/Kconfig       |   10 ++++++++++
  drivers/net/phy/air_en8811h.c | 1929 ++++++++++++++++++++++++++++++++-
  drivers/net/phy/air_en8811h.h |  261 +++++
- 2 files changed, 2170 insertions(+), 20 deletions(-)
+ 3 files changed, 2180 insertions(+), 20 deletions(-)
  create mode 100644 drivers/net/phy/air_en8811h.h
 
 --- a/drivers/net/phy/air_en8811h.c
@@ -532,7 +539,7 @@ Subject: [PATCH] net: phy: air_en8811h: update driver to v2.0.7
  } };
  
  module_phy_driver(en8811h_driver);
-@@ -1080,6 +1372,1603 @@ static struct mdio_device_id __maybe_unu
+@@ -1080,6 +1372,1610 @@ static struct mdio_device_id __maybe_unu
  	{ }
  };
  
@@ -2073,7 +2080,14 @@ Subject: [PATCH] net: phy: air_en8811h: update driver to v2.0.7
 +{
 +	int ret = 0;
 +	struct en8811h_priv *priv = phydev->priv;
-+	struct dentry *dir = priv->debugfs_root;
++	struct dentry *dir;
++
++	/* .config_init() runs more than once (probe, MCU restart, link
++	 * re-negotiation), and debugfs pr_err()s on an existing name, so
++	 * only create the tree once.
++	 */
++	if (!IS_ERR_OR_NULL(priv->debugfs_root))
++		return 0;
 +
 +	dir = debugfs_create_dir(dev_name(phydev_dev(phydev)), NULL);
 +	if (!dir) {
@@ -2400,3 +2414,22 @@ Subject: [PATCH] net: phy: air_en8811h: update driver to v2.0.7
 +#endif
 +
 +#endif /* End of __EN8811H_H */
+--- a/drivers/net/phy/Kconfig
++++ b/drivers/net/phy/Kconfig
+@@ -159,6 +159,16 @@ config AIR_EN8811H_PHY
+ 	help
+ 	  Currently supports the Airoha EN8811H PHY.
+ 
++config AIR_EN8811H_PHY_DEBUGFS
++	bool "Airoha EN8811H debugfs support"
++	depends on AIR_EN8811H_PHY
++	default n
++	help
++	  Expose the EN8811H debugfs interface (driver_info, counter,
++	  link_status, register dump and temperature) under
++	  /sys/kernel/debug/<mdio bus>:<phy address>/, which is needed to
++	  read the PHY side MAC/FCM/SS counters.
++
+ config AMD_PHY
+ 	tristate "AMD and Altima PHYs"
+ 	help

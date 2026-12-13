@@ -17,7 +17,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1523,20 +1523,17 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
+@@ -1559,20 +1559,17 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
  int genphy_c45_ethtool_get_eee(struct phy_device *phydev,
  			       struct ethtool_keee *data)
  {

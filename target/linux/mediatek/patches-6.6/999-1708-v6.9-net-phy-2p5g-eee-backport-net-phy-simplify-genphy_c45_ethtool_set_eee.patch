@@ -19,7 +19,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
 
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1561,10 +1561,8 @@ int genphy_c45_ethtool_set_eee(struct ph
+@@ -1597,10 +1597,8 @@ int genphy_c45_ethtool_set_eee(struct ph
  
  		if (!linkmode_empty(adv)) {
  			__ETHTOOL_DECLARE_LINK_MODE_MASK(tmp);
@@ -31,7 +31,7 @@ Signed-off-by: Paolo Abeni <pabeni@redhat.com>
  				phydev_warn(phydev, "At least some EEE link modes are not supported.\n");
  				return -EINVAL;
  			}
-@@ -1573,18 +1571,15 @@ int genphy_c45_ethtool_set_eee(struct ph
+@@ -1609,18 +1607,15 @@ int genphy_c45_ethtool_set_eee(struct ph
  		}
  
  		linkmode_copy(phydev->advertising_eee, adv);

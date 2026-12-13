@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1469,18 +1469,17 @@ EXPORT_SYMBOL_GPL(genphy_c45_plca_get_st
+@@ -1505,18 +1505,17 @@ EXPORT_SYMBOL_GPL(genphy_c45_plca_get_st
   * @phydev: target phy_device struct
   * @adv: variable to store advertised linkmodes
   * @lp: variable to store LP advertised linkmodes
@@ -21,7 +21,7 @@
  	int ret;
  
  	ret = genphy_c45_read_eee_adv(phydev, tmp_adv);
-@@ -1491,9 +1490,8 @@ int genphy_c45_eee_is_active(struct phy_
+@@ -1527,9 +1526,8 @@ int genphy_c45_eee_is_active(struct phy_
  	if (ret)
  		return ret;
  
@@ -32,7 +32,7 @@
  		eee_active = phy_check_valid(phydev->speed, phydev->duplex,
  					     common);
  	else
-@@ -1503,8 +1501,6 @@ int genphy_c45_eee_is_active(struct phy_
+@@ -1539,8 +1537,6 @@ int genphy_c45_eee_is_active(struct phy_
  		linkmode_copy(adv, tmp_adv);
  	if (lp)
  		linkmode_copy(lp, tmp_lp);
@@ -41,7 +41,7 @@
  
  	return eee_active;
  }
-@@ -1521,15 +1517,13 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
+@@ -1557,15 +1553,13 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
  int genphy_c45_ethtool_get_eee(struct phy_device *phydev,
  			       struct ethtool_keee *data)
  {

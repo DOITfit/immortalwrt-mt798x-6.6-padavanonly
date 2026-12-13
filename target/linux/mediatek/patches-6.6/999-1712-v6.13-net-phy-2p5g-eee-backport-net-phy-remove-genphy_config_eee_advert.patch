@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -680,7 +680,8 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_mdix);
+@@ -716,7 +716,8 @@ EXPORT_SYMBOL_GPL(genphy_c45_read_mdix);
   * @phydev: target phy_device struct
   * @adv: the linkmode advertisement settings
   */
@@ -10,7 +10,7 @@
  {
  	int val, changed = 0;
  
-@@ -950,6 +951,7 @@ int genphy_c45_an_config_eee_aneg(struct
+@@ -986,6 +987,7 @@ int genphy_c45_an_config_eee_aneg(struct
  
  	return genphy_c45_write_eee_adv(phydev, phydev->advertising_eee);
  }

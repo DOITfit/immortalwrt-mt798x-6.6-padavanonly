@@ -1,6 +1,6 @@
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -797,6 +797,16 @@ static int genphy_c45_read_eee_lpa(struc
+@@ -833,6 +833,16 @@ static int genphy_c45_read_eee_lpa(struc
  {
  	int val;
  

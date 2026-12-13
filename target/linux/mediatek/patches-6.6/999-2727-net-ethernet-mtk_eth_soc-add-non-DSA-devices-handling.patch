@@ -14,7 +14,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -4094,35 +4094,40 @@ static int mtk_device_event(struct notif
+@@ -4106,35 +4106,40 @@ static int mtk_device_event(struct notif
  	struct net_device *ldev;
  	struct list_head *iter;
  	struct dsa_port *dp;
